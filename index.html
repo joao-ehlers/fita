@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fita — transcrição de reunião com medição de custo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">
+    <span class="ponto" aria-hidden="true"></span>
+    <h1>Fita</h1>
+  </div>
+  <p class="sub">Transcreve a gravação de uma reunião e mede o que cada chamada custou.</p>
+</header>
+
+<main class="grade">
+
+  <!-- COLUNA DE CONTROLE -->
+  <section class="painel controles" aria-label="Controles">
+
+    <div class="bloco">
+      <h2 class="rotulo">Gravação</h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="arquivo" accept="audio/*" hidden>
+        <span class="dz-titulo" id="dzTitulo">Escolher arquivo de áudio</span>
+        <span class="dz-nota" id="dzNota">mp3, m4a, wav ou ogg &middot; até 3,5 MB</span>
+      </label>
+      <p class="dica">Áudio longo estoura o limite de envio. Para uma reunião de
+        cinco minutos, exporte em mp3 mono a 64 kbps.</p>
+    </div>
+
+    <div class="bloco">
+      <h2 class="rotulo">Contexto enviado junto</h2>
+      <div class="opcoes" role="radiogroup" aria-label="Modo de contexto">
+        <label class="opcao">
+          <input type="radio" name="ctx" value="nenhum" checked>
+          <span class="op-nome">Nenhum</span>
+          <span class="op-med" data-med="nenhum">0 car.</span>
+        </label>
+        <label class="opcao">
+          <input type="radio" name="ctx" value="completo">
+          <span class="op-nome">Arquivo inteiro</span>
+          <span class="op-med" data-med="completo">—</span>
+        </label>
+        <label class="opcao">
+          <input type="radio" name="ctx" value="curado">
+          <span class="op-nome">Só o trecho relevante</span>
+          <span class="op-med" data-med="curado">—</span>
+        </label>
+      </div>
+      <details class="ver">
+        <summary>Ver o que vai ser enviado</summary>
+        <pre id="previewCtx">Nenhum contexto selecionado.</pre>
+      </details>
+    </div>
+
+    <div class="bloco">
+      <h2 class="rotulo">Técnica de prompt</h2>
+      <label class="chave">
+        <input type="checkbox" id="fewshot" checked>
+        <span>Incluir os exemplos few-shot</span>
+      </label>
+      <p class="dica">Desmarcar roda a mesma gravação sem os exemplos, para
+        comparar a saída e o consumo lado a lado.</p>
+    </div>
+
+    <button id="rodar" class="acao" disabled>Transcrever</button>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <!-- COLUNA DE SAÍDA -->
+  <section class="painel saida" aria-label="Resultado">
+
+    <div class="bloco crescer">
+      <div class="cabeca">
+        <h2 class="rotulo">Transcrição</h2>
+        <button class="mini" id="copiarTexto" hidden>Copiar</button>
+      </div>
+      <div class="transcricao" id="transcricao">
+        <p class="vazio">A transcrição aparece aqui depois da primeira chamada.</p>
+      </div>
+    </div>
+
+    <div class="bloco medicao" id="medicao" hidden>
+      <h2 class="rotulo">Medição desta chamada</h2>
+      <div class="barras" id="barras"></div>
+      <div class="totais">
+        <div><span class="t-num" id="totTokens">—</span><span class="t-cap">tokens no total</span></div>
+        <div><span class="t-num" id="totCusto">—</span><span class="t-cap">custo estimado</span></div>
+      </div>
+      <details class="ver">
+        <summary>usageMetadata que a API devolveu</summary>
+        <pre id="rawUsage"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- REGISTRO -->
+<section class="painel registro" aria-label="Registro de chamadas">
+  <div class="cabeca">
+    <h2 class="rotulo">Registro de chamadas</h2>
+    <div class="botoes">
+      <button class="mini" id="copiarTabela">Copiar tabela markdown</button>
+      <button class="mini" id="baixarJson">Baixar JSON</button>
+      <button class="mini perigo" id="limpar">Limpar</button>
+    </div>
+  </div>
+
+  <div class="rolagem">
+    <table class="tabela" id="tabela">
+      <thead>
+        <tr>
+          <th>#</th><th>Contexto</th><th>Few-shot</th>
+          <th class="num">In áudio</th><th class="num">In texto</th>
+          <th class="num">In total</th><th class="num">Saída</th>
+          <th class="num">Custo (US$)</th>
+        </tr>
+      </thead>
+      <tbody id="corpoTabela">
+        <tr class="sem-dados"><td colspan="8">Nenhuma chamada registrada ainda.</td></tr>
+      </tbody>
+      <tfoot id="rodapeTabela" hidden>
+        <tr>
+          <td colspan="7">Total da sessão</td>
+          <td class="num" id="custoSessao">—</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <p class="nota-preco" id="notaPreco"></p>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

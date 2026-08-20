@@ -1,0 +1,7 @@
+{
+  "name": "fita",
+  "version": "1.0.0",
+  "description": "Transcricao de reuniao com medicao de tokens e custo por chamada",
+  "type": "module",
+  "private": true
+}
